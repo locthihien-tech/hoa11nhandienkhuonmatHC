@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Trò Chơi Hóa Học - Nhận Diện Khuôn Mặt</title>
+    <script src="https://cdn.jsdelivr.net/npm/@mediapipe/camera_utils/camera_utils.js" crossorigin="anonymous"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@mediapipe/face_mesh/face_mesh.js" crossorigin="anonymous"></script>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #74ebd5 0%, #ACB6E5 100%);
+            margin: 0; padding: 0; height: 100vh;
+            display: flex; flex-direction: column; align-items: center; justify-content: center;
+            overflow: hidden; text-align: center;
+        }
+        #screen-start, #screen-game, #screen-end {
+            display: none; background: rgba(255, 255, 255, 0.95);
+            padding: 40px; border-radius: 20px; box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            width: 80%; max-width: 850px; position: relative;
+        }
+        #screen-start { display: block; }
+        
+        h1 { color: #eb3b5a; font-size: 2.5em; margin-bottom: 20px; }
+        .btn {
+            background: #20bf6b; color: white; border: none; padding: 15px 40px;
+            font-size: 1.5em; border-radius: 50px; cursor: pointer; transition: 0.3s;
+            box-shadow: 0 5px 15px rgba(32, 191, 107, 0.4); margin-top: 20px; font-weight: bold;
+        }
+        .btn:hover { background: #fc5c65; transform: scale(1.05); }
+        
+        #timer { font-size: 4em; font-weight: bold; color: #fc5c65; margin: 10px 0; text-shadow: 2px 2px 5px rgba(0,0,0,0.1); }
+        #question-text { font-size: 2.2em; color: #2d98da; margin-bottom: 30px; min-height: 120px; line-height: 1.4; font-weight: bold; }
+        
+        .options { display: flex; justify-content: space-between; width: 100%; margin-top: 20px; }
+        .option-box {
+            width: 45%; padding: 30px; font-size: 3em; font-weight: bold;
+            border-radius: 20px; border: 5px solid transparent; transition: 0.3s;
+            box-sizing: border-box; text-transform: uppercase;
+        }
+        #box-left { background: rgba(38, 222, 129, 0.2); color: #20bf6b; border-color: #20bf6b; }
+        #box-right { background: rgba(252, 92, 101, 0.2); color: #fc5c65; border-color: #fc5c65; }
+        .option-box.active { transform: scale(1.1); filter: brightness(1.2); box-shadow: 0 0 20px currentColor; }
+
+        /* Camera nhỏ ở góc dưới */
+        #video-container {
+            position: fixed; bottom: 20px; right: 20px; width: 200px; height: 150px;
+            border-radius: 10px; overflow: hidden; border: 4px solid #fff; box-shadow: 0 5px 15px rgba(0,0,0,0.3); z-index: 100;
+        }
+        video { width: 100%; height: 100%; object-fit: cover; transform: scaleX(-1); }
+
+        /* Khung thông báo kết quả (Feedback) */
+        #feedback {
+            position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%);
+            font-size: 2.5em; font-weight: bold; color: white; text-align: center;
+            padding: 30px 50px; border-radius: 20px; display: none; z-index: 1000;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.4); text-transform: uppercase;
+        }
+        .feedback-correct { background: linear-gradient(
